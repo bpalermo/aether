@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# The promtool //bazel/promtool runs is the version MODULE.bazel pins.
+# The promtool //bazel/promtool runs is the version bazel/multitool.lock.json pins.
 #
 # Network-free: the binary is a repository artifact, checksummed by its
-# http_archive. A bump of those archives fails here until EXPECTED below moves
+# multitool lockfile entry. A bump of that entry fails here until EXPECTED below moves
 # with them, so a new promtool (whose PromQL parser and rule-test semantics
 # decide what the shipped rule files mean in a test) never arrives unnoticed.
 
@@ -32,7 +32,7 @@ got="$(printf '%s\n' "$out" | sed -nE 's/^promtool, version ([0-9][^[:space:]]*)
 if [ "$got" != "$EXPECTED" ]; then
 	printf '%s\n' "$out" >&2
 	echo "FAIL: promtool version is '${got}', expected '${EXPECTED}'" >&2
-	echo "      (the Prometheus archives in MODULE.bazel moved: update EXPECTED, and" >&2
+	echo "      (the promtool entries in bazel/multitool.lock.json moved: update EXPECTED, and" >&2
 	echo "      read the release notes for PromQL and rule-test changes)" >&2
 	exit 1
 fi

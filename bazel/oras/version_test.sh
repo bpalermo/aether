@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# The oras //bazel/oras runs is the version MODULE.bazel pins.
+# The oras //bazel/oras runs is the version bazel/multitool.lock.json pins.
 #
 # Network-free: the binary is a repository artifact, checksummed by its
-# http_archive. A bump of those archives fails here until EXPECTED below moves
+# multitool lockfile entry. A bump of that entry fails here until EXPECTED below moves
 # with them, so a new oras (whose push defaults -- manifest spec, annotations --
 # decide what a chart publish writes) never arrives unnoticed.
 
@@ -32,7 +32,7 @@ got="$(printf '%s\n' "$out" | sed -nE 's/^Version:[[:space:]]+([0-9][^[:space:]]
 if [ "$got" != "$EXPECTED" ]; then
 	printf '%s\n' "$out" >&2
 	echo "FAIL: oras Version is '${got}', expected '${EXPECTED}'" >&2
-	echo "      (the oras archives in MODULE.bazel moved: update EXPECTED, and" >&2
+	echo "      (the oras entries in bazel/multitool.lock.json moved: update EXPECTED, and" >&2
 	echo "      re-check that a chart pushed with it still pulls with helm)" >&2
 	exit 1
 fi

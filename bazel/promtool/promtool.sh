@@ -2,12 +2,12 @@
 # `bazel run //bazel/promtool -- <promtool args>`: THE promtool for this
 # repository.
 #
-# Execs the promtool of the official Prometheus release MODULE.bazel pins
-# (http_archive per platform, sha256 from the release's sha256sums.txt), the
-# same binary //:observability_rules_test checks the shipped rule files with,
-# so a workstation and CI run one version. Bumping it is bumping those
-# archives; //bazel/promtool:version_test fails until its EXPECTED moves with
-# them.
+# Execs the promtool of the official Prometheus release that
+# bazel/multitool.lock.json pins (one per platform, sha256 from the release's
+# sha256sums.txt), the same binary //:observability_rules_test checks the
+# shipped rule files with, so a workstation and CI run one version. Bumping it
+# is bumping its lockfile entries; //bazel/promtool:version_test fails until its
+# EXPECTED moves with them.
 #
 # The process runs in the caller's directory (BUILD_WORKING_DIRECTORY), not the
 # runfiles tree, so relative paths mean what they look like:
