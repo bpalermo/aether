@@ -7,7 +7,7 @@
 #   bazel run //bazel/actionlint -- <file>  # lint just these workflow files
 #   bazel test //bazel/actionlint:actionlint_test   # the CI gate (ci.yaml `actionlint`)
 #
-# actionlint is the official release binary MODULE.bazel pins (http_archive per
+# actionlint is the official release binary bazel/multitool.lock.json pins (one per
 # platform, sha256 from the release's checksums file). EXPECTED below must move
 # with a bump, so a new actionlint (new checks, new findings) never arrives
 # unnoticed. Configuration: .github/actionlint.yaml.
@@ -45,7 +45,7 @@ shellcheck="$(rlocation "${SHELLCHECK_RLOCATIONPATH:?set by the BUILD target}")"
 
 got="$("$actionlint" -version | head -1)"
 if [ "$got" != "$EXPECTED" ]; then
-	echo "FAIL: actionlint is '${got}', expected '${EXPECTED}' (the archives in MODULE.bazel moved: update EXPECTED, and fix or explain any new findings)" >&2
+	echo "FAIL: actionlint is '${got}', expected '${EXPECTED}' (the actionlint entries in bazel/multitool.lock.json moved: update EXPECTED, and fix or explain any new findings)" >&2
 	exit 2
 fi
 
