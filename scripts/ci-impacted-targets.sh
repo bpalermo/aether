@@ -175,6 +175,16 @@ cat >"$SEED" <<'EOF'
 scripts/ci-impacted-targets.sh
 MODULE.bazel
 MODULE.bazel.lock
+bazel/multitool.MODULE.bazel
+bazel/multitool.lock.json
+bazel/go/go.MODULE.bazel
+bazel/helm/helm.MODULE.bazel
+bazel/img/img.MODULE.bazel
+bazel/lint/lint.MODULE.bazel
+bazel/proto/proto.MODULE.bazel
+bazel/proxy_pin/proxy_pin.MODULE.bazel
+bazel/python/python.MODULE.bazel
+bazel/rbe/rbe.MODULE.bazel
 bazel/registry/MODULE.bazel
 bazel/registry/BUILD.bazel
 bazel/registry/registry.bzl

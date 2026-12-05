@@ -3,13 +3,14 @@
 # a bare `go` command builds with the Go toolchain the repository pins, not the
 # runner image's preinstalled Go (which moves whenever GitHub updates the image).
 #
-# The authoritative pin is MODULE.bazel's `go_sdk.download(version = ...)`: the
+# The authoritative pin is `go_sdk.download(version = ...)` in
+# bazel/go/go.MODULE.bazel (included by the root MODULE.bazel): the
 # SDK rules_go downloads and that builds and tests everything Bazel ships. A
-# workflow cannot read MODULE.bazel, so it reads go.mod through
+# workflow cannot read that file, so it reads go.mod through
 # actions/setup-go's `go-version-file: go.mod`, and this test keeps the two
 # files saying the same thing.
 #
-# Hermetic: reads only its data files (MODULE.bazel, go.mod, the workflows and
+# Hermetic: reads only its data files (bazel/go/go.MODULE.bazel, go.mod, the workflows and
 # the composite actions), from the runfiles root of the main repository where
 # they sit at their source paths.
 #
@@ -33,7 +34,7 @@ err() {
 	fail=1
 }
 
-for f in MODULE.bazel go.mod; do
+for f in bazel/go/go.MODULE.bazel go.mod; do
 	[ -f "$f" ] || {
 		echo "FAIL: $f not in runfiles" >&2
 		exit 1
@@ -58,10 +59,10 @@ sdk_version="$(
 				exit
 			}
 		}
-	' MODULE.bazel
+	' bazel/go/go.MODULE.bazel
 )"
 semver='^[0-9]+\.[0-9]+\.[0-9]+$'
-[[ "$sdk_version" =~ $semver ]] || err "MODULE.bazel: go_sdk.download version '$sdk_version' is not X.Y.Z"
+[[ "$sdk_version" =~ $semver ]] || err "bazel/go/go.MODULE.bazel: go_sdk.download version '$sdk_version' is not X.Y.Z"
 
 gomod_go="$(sed -nE 's/^go[ \t]+([^ \t]+).*$/\1/p' go.mod | head -n1)"
 gomod_toolchain="$(sed -nE 's/^toolchain[ \t]+go([^ \t]+).*$/\1/p' go.mod | head -n1)"
@@ -76,7 +77,7 @@ echo "pin: go_sdk.download $sdk_version; go.mod $from $effective"
 [[ "$effective" =~ $semver ]] ||
 	err "go.mod: $from '$effective' is not X.Y.Z (setup-go would resolve the newest matching release, not the pin)"
 [ "$effective" = "$sdk_version" ] ||
-	err "go.mod: $from '$effective' != MODULE.bazel go_sdk.download '$sdk_version' (setup-go installs the go.mod version; bump both together)"
+	err "go.mod: $from '$effective' != bazel/go/go.MODULE.bazel go_sdk.download '$sdk_version' (setup-go installs the go.mod version; bump both together)"
 
 # --- the files every remaining check reads.
 mapfile -t ci_files < <(find -L .github/workflows .github/actions -type f \( -name '*.yaml' -o -name '*.yml' \) 2>/dev/null | sort)
@@ -176,7 +177,7 @@ done
 echo "checked $units job(s)/action(s) that run go"
 
 if [ "$fail" -ne 0 ]; then
-	echo "Go pin drift: CI must build with MODULE.bazel's go_sdk.download version, read through go.mod (docs/runbook.md, \"Bumping Go\")" >&2
+	echo "Go pin drift: CI must build with bazel/go/go.MODULE.bazel's go_sdk.download version, read through go.mod (docs/runbook.md, \"Bumping Go\")" >&2
 	exit 1
 fi
 echo "PASS: every CI go invocation uses Go $sdk_version"

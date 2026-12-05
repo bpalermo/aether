@@ -1,0 +1,16 @@
+# Included from the root MODULE.bazel:
+#   format and lint tooling (aspect_rules_lint, buildifier, jq).
+# Only the root module may include files, and an extension's use_repo must stay
+# in the file that calls use_extension.
+
+bazel_dep(name = "aspect_rules_lint", version = "2.9.1")
+bazel_dep(name = "buildifier_prebuilt", version = "10.1.0")
+
+# jq for the sh_tests that parse canned JSON (//scripts:stuck_runs_test and
+# four more in //scripts): the prebuilt, checksummed jq release binary per
+# exec platform, so those tests need nothing from the host. Already in the graph
+# (aspect_rules_lint -> jq.bzl); this makes its toolchain repo visible here.
+bazel_dep(name = "jq.bzl", version = "0.6.0")
+
+jq_toolchains = use_extension("@jq.bzl//jq:extensions.bzl", "toolchains")
+use_repo(jq_toolchains, "jq_toolchains")

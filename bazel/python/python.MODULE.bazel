@@ -1,0 +1,53 @@
+# Included from the root MODULE.bazel:
+#   hermetic CPython + pip for //website, and the site's pinned mermaid bundle.
+# Only the root module may include files, and an extension's use_repo must stay
+# in the file that calls use_extension.
+
+# ---------------------------------------------------------------------------
+# Website (//website) — aethermesh.dev.
+#
+# Pinned mermaid bundle. Material for MkDocs lazy-loads mermaid from unpkg.com;
+# //website:build_site rewrites that URL to this self-hosted copy and fails the
+# build if the reference it expects to rewrite is gone. aethermesh.dev is a .dev
+# domain (HSTS-preloaded) and issues zero third-party requests.
+#
+# The MAJOR is not ours to choose: Material asks for `mermaid@11`, so this must
+# stay on the newest 11.x. mermaid 12 is a breaking release (ELK as the default
+# layout engine, a new default theme, ES2024/Safari 17.4 floor) and serving it
+# behind Material's `@11` URL would silently re-lay out and recolour every
+# diagram. Bump the major only when a Material release changes that URL — and
+# change CDN_REWRITES in website/build_site.py in the same commit.
+#
+# MERMAID_VERSION = "11.17.2"
+# ---------------------------------------------------------------------------
+http_file = use_repo_rule("@bazel_tools//tools/build_defs/repo:http.bzl", "http_file")
+
+http_file(
+    name = "mermaid_js",
+    downloaded_file_path = "mermaid.min.js",
+    sha256 = "581ed7d74bd9048d0e3a91363927d72ef22942d7722546b27f7cc29e35390eb8",
+    urls = ["https://cdn.jsdelivr.net/npm/mermaid@11.17.2/dist/mermaid.min.js"],
+)
+
+# Hermetic CPython for the site build. Nothing else in the repo is Python, so
+# this toolchain is the default one without contending with anything.
+python = use_extension("@rules_python//python/extensions:python.bzl", "python")
+python.toolchain(
+    is_default = True,
+    python_version = "3.12",
+)
+
+# mkdocs + mkdocs-material and their full transitive closure, every version
+# pinned and every wheel hash-checked (see //website:requirements.in for how the
+# lock is regenerated).
+pip = use_extension("@rules_python//python/extensions:pip.bzl", "pip")
+pip.parse(
+    hub_name = "aether_docs_pip",
+    python_version = "3.12",
+    requirements_lock = "//website:requirements_lock.txt",
+)
+use_repo(pip, "aether_docs_pip")
+
+# Hermetic CPython + pip for //website (the aethermesh.dev MkDocs site). This is
+# the only Python in the repo; see the website block above.
+bazel_dep(name = "rules_python", version = "2.3.4")

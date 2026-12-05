@@ -1,0 +1,14 @@
+# Included from the root MODULE.bazel:
+#   the hermetic Helm toolchain.
+# Only the root module may include files, and an extension's use_repo must stay
+# in the file that calls use_extension.
+
+bazel_dep(name = "rules_helm", version = "0.33.0")
+
+# Hermetic Helm toolchain (downloads helm) plus a @helm//:helm host alias for
+# `bazel run @helm//:helm -- ...`.
+helm = use_extension("@rules_helm//helm:extensions.bzl", "helm")
+helm.host_tools()
+use_repo(helm, "helm", "helm_toolchains")
+
+register_toolchains("@helm_toolchains//:all")

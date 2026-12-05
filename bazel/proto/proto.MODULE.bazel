@@ -1,0 +1,36 @@
+# Included from the root MODULE.bazel:
+#   protobuf, protovalidate and buf.
+# Only the root module may include files, and an extension's use_repo must stay
+# in the file that calls use_extension.
+
+bazel_dep(name = "protobuf", version = "36.2")
+
+# protobuf 36.2's rules_rust `crate` usage has no lockfile, so the extension
+# re-resolved against live crates.io and rewrote MODULE.bazel.lock on any
+# re-evaluation (#1284). The patch points it at the lockfiles in
+# //bazel/protobuf_crates (a backport of upstream protobuf e5deac314d); with
+# both lockfiles set the extension is reproducible and leaves the lock alone.
+# `version` is required (a MODULE.bazel patch is applied to every version MVS
+# reads, and older ones do not match) and must track the bazel_dep above; 36.2
+# is what MVS selected anyway, so the resolved graph is unchanged and only the
+# older protobuf MODULE.bazel hashes drop out of the lock's registryFileHashes.
+# Drop the override with the first protobuf release that ships its own crate
+# lockfiles.
+single_version_override(
+    module_name = "protobuf",
+    patch_strip = 1,
+    patches = ["//bazel/protobuf_crates:protobuf_crate_lockfiles.patch"],
+    version = "36.2",
+)
+
+# Transitive dependency pinned for Bazel 9 compatibility.
+# Pulled in via protobuf → rules_jvm_external → rules_android
+#              and protobuf → rules_kotlin → rules_android.
+# Older version (0.6.4) fails to load CcInfo from rules_cc in android_local_test/attrs.bzl.
+bazel_dep(name = "rules_android", version = "0.7.3")
+bazel_dep(name = "protovalidate", version = "1.2.2")
+bazel_dep(name = "rules_buf", version = "0.5.4")
+
+buf = use_extension("@rules_buf//buf:extensions.bzl", "buf")
+buf.toolchains(version = "v1.73.0")
+use_repo(buf, "rules_buf_toolchains")
