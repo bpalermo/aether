@@ -1,0 +1,3 @@
+# Holds go.MODULE.bazel, included by the root MODULE.bazel. Exported for
+# //e2e:go_pin_test, which reads its go_sdk.download pin.
+exports_files(["go.MODULE.bazel"])

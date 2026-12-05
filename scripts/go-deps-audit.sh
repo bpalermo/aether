@@ -131,7 +131,8 @@ awk '
 # Module paths named by a `tool` directive (Go keeps these direct by design).
 sed -nE 's|^tool[ \t]+(.*)$|\1|p' go.mod | sort -u >"$tmp/tools.txt"
 
-# The Go SDK the build actually compiles with, from MODULE.bazel. Not go.mod's
+# The Go SDK the build actually compiles with, from bazel/go/go.MODULE.bazel
+# (included by the root MODULE.bazel). Not go.mod's
 # `go` line: that is a language-version floor for the module, whereas the export
 # data format that finding 4 is about comes from the toolchain rules_go
 # downloads, which is `go_sdk.download`. Read out of that call however
@@ -151,7 +152,7 @@ sdk_version="$(
 				exit
 			}
 		}
-	' MODULE.bazel
+	' bazel/go/go.MODULE.bazel
 )"
 
 # Every import-path-shaped string literal in the module's Go sources. A module
@@ -295,7 +296,7 @@ echo
 echo "==> toolchain version floors (Go SDK ${sdk_version:-UNKNOWN})"
 if [ -z "$sdk_version" ]; then
 	below_floor=$((below_floor + 1))
-	echo "::error file=MODULE.bazel::could not read the Go SDK version from go_sdk.download(...) in MODULE.bazel, so the toolchain version floors in scripts/go-deps-audit.sh (TOOLCHAIN_FLOORS) could not be checked at all. Fix the parse rather than dropping the check: one of those floors is what keeps nogo working (#886)."
+	echo "::error file=bazel/go/go.MODULE.bazel::could not read the Go SDK version from go_sdk.download(...) in bazel/go/go.MODULE.bazel, so the toolchain version floors in scripts/go-deps-audit.sh (TOOLCHAIN_FLOORS) could not be checked at all. Fix the parse rather than dropping the check: one of those floors is what keeps nogo working (#886)."
 fi
 while read -r min_sdk mod min_ver reason; do
 	[ -n "${min_sdk:-}" ] || continue # blank line

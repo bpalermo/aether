@@ -1,0 +1,31 @@
+# Included from the root MODULE.bazel:
+#   pinned release binaries (oras, actionlint, promtool).
+# Only the root module may include files, and an extension's use_repo must stay
+# in the file that calls use_extension.
+
+# Pinned release binaries (oras, actionlint, promtool): the multitool hub below.
+bazel_dep(name = "rules_multitool", version = "1.11.1")
+
+# Pinned release binaries, one hub for all of them: bazel/multitool.lock.json
+# lists each tool's official release archive per os/cpu with the sha256 from the
+# release's own checksums file, and @multitool//tools/<tool> resolves the one for
+# the platform. Bumping a tool is editing its entries there; each wrapper's
+# version test fails until its EXPECTED moves with the bump.
+#   oras (proposal 040): the chart pushes. Quay has no nested repositories and
+#     `helm push` cannot name a flat one (it appends Chart.yaml's `name:`), so
+#     chart_push (//bazel/helm:defs.bzl) writes exactly what `helm push` writes
+#     -- the packaged .tgz as a helm chart-content layer plus Chart.yaml as the
+#     helm config -- to chart_registry_url(<chart>) with `oras push`.
+#     Wrapper //bazel/oras, test //bazel/oras:version_test.
+#   actionlint: the GitHub Actions workflow linter, run over .github/ by
+#     //bazel/actionlint (the `actionlint` job in ci.yaml, `make actionlint`)
+#     with the same ShellCheck the lint aspects use. Test
+#     //bazel/actionlint:actionlint_test.
+#   promtool: checks the Prometheus rule files under docs/observability and
+#     runs their unit tests (//:observability_rules_test, #1492). Prometheus
+#     publishes it only inside the server's release archive (about 110 MB), so
+#     that is what is pinned; only the host's archive is ever fetched. Wrapper
+#     //bazel/promtool, test //bazel/promtool:version_test.
+multitool = use_extension("@rules_multitool//multitool:extension.bzl", "multitool")
+multitool.hub(lockfile = "//bazel:multitool.lock.json")
+use_repo(multitool, "multitool")

@@ -1311,7 +1311,7 @@ the new digest, and warns when the pull fell back to Docker Hub.
 ### Bumping Go
 
 The Go toolchain is pinned once: `go_sdk.download(version = ...)` in
-`MODULE.bazel`, the SDK rules_go builds and tests everything with. The few CI
+`bazel/go/go.MODULE.bazel` (included by the root `MODULE.bazel`), the SDK rules_go builds and tests everything with. The few CI
 steps that run a bare `go` outside Bazel (the nightly conformance suites'
 `go test`, the `cloud-provider-kind` install) get the same version from
 `actions/setup-go` with `go-version-file: go.mod`, so go.mod's `go` line (or a

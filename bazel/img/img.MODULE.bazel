@@ -1,0 +1,32 @@
+# Included from the root MODULE.bazel:
+#   container images (rules_img, structure tests, cosign) and the pulled base image.
+# Only the root module may include files, and an extension's use_repo must stay
+# in the file that calls use_extension.
+
+# Transitive dependency of rules_img pinned for Bazel 9 compatibility.
+# Older versions (e.g. 0.10.1, pulled in via rules_img → rules_pkg) use the
+# removed `incompatible_use_toolchain_transition` rule() kwarg.
+bazel_dep(name = "rules_foreign_cc", version = "0.16.0")
+bazel_dep(name = "rules_img", version = "0.3.22")
+bazel_dep(name = "container_structure_test", version = "1.22.1")
+
+# The cosign CLI -- ONLY the CLI. @rules_img_signer_cosign//cosign is the official
+# prebuilt release binary, selected per exec platform, with its sha256 pinned in
+# the module's cli/cosign_cli.lock.json (v3.1.2 at 0.0.1). //bazel/cosign wraps it
+# so CI and a workstation run the same checksummed cosign; bumping cosign is
+# bumping this bazel_dep. The module's other half, the `sign-oci-artifact` signer
+# plugin for `img deploy`, is NOT used: publish.yaml keeps image_push + a
+# separate `cosign sign --recursive` step, which on quay.io (proposal 040) writes
+# the signature as an OCI 1.1 referrer (docs/runbook.md, "Image signing").
+bazel_dep(name = "rules_img_signer_cosign", version = "0.0.1")
+
+pull = use_repo_rule("@rules_img//img:pull.bzl", "pull")
+
+pull(
+    name = "distroless_static",
+    digest = "sha256:e2e927ec666bae08560abb3c55d0659eceabb657f56b6782ab500a9fc7f555e3",
+    layer_handling = "lazy",
+    registry = "gcr.io",
+    repository = "distroless/static-debian13",
+    tag = "nonroot",
+)

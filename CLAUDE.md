@@ -17,7 +17,7 @@ Aether is a Kubernetes service mesh data plane built in Go. It runs an **agent**
 
 ## Build System
 
-The project uses **Bazel 9.2.0** (via Bazelisk) with `rules_go` and Gazelle for Go, and `rules_img` for container images. Go module is `aethermesh.dev` (vanity import path, proposal 035; hosted at github.com/bpalermo/aether) with Go 1.27.x (`MODULE.bazel`'s `go_sdk.download` carries the exact pin). `nogo` (vet-class static analysis) is wired via `go_sdk.nogo(nogo = "//:nogo")` and runs as a build-time validation action on **every** Go target — a vet finding fails the build, not just the lint pass; `nogo.json` scopes which analyzers apply where.
+The project uses **Bazel 9.2.0** (via Bazelisk) with `rules_go` and Gazelle for Go, and `rules_img` for container images. Go module is `aethermesh.dev` (vanity import path, proposal 035; hosted at github.com/bpalermo/aether) with Go 1.27.x (`go_sdk.download` in `bazel/go/go.MODULE.bazel` carries the exact pin; the root `MODULE.bazel` `include()`s one file per toolchain cohort from `bazel/`). `nogo` (vet-class static analysis) is wired via `go_sdk.nogo(nogo = "//:nogo")` and runs as a build-time validation action on **every** Go target — a vet finding fails the build, not just the lint pass; `nogo.json` scopes which analyzers apply where.
 
 ### Common Commands
 
