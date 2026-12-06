@@ -89,7 +89,7 @@ func TestResolveEdgeConfig_NoRefs(t *testing.T) {
 // Accepted=False/InvalidParameters and is not Programmed; one whose ref names
 // an existing EdgeConfig is accepted. The first case is the manifest of the
 // upstream conformance test GatewayInvalidParametersRef, which gateway-api
-// v1.6.3 gates on the GatewayInfrastructure feature aether does not advertise
+// v1.6.3 and later gate on the GatewayInfrastructure feature aether does not advertise
 // (docs/conformance/gateway-api-features.md), so the suite no longer runs it.
 func TestReconcile_GatewayInvalidParametersRef(t *testing.T) {
 	scheme := statusScheme(t)
