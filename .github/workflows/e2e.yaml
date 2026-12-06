@@ -131,7 +131,7 @@ jobs:
   # images, kind, CRDs, install, suite, report, diagnostics, teardown) is shared
   # with mesh-http through .github/actions/run-conformance (#1286).
   #
-  # Hard gate (46/46 on kind at Gateway API v1.6.3: Core 36, Extended 10). Runs
+  # Hard gate (50/50 on kind at Gateway API v1.7.0: Core 40, Extended 10). Runs
   # the suite's native parallelism:
   # aether's cross-route precedence (oldest creationTimestamp, then ns/name —
   # the reconciler's pre-projection sort + the cache's stable specificity
